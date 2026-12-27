@@ -126,7 +126,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--mark);margin-top:10p
 <body>
 <header class="bar"><div class="in">
   <a class="name" href="#/"><span>Learn With Me <small>unofficial reader</small></span></a>
-  <nav id="nav"><a href="#/deep-dives">Deep dives</a><a href="#/weekly">Weekly</a></nav>
+  <nav id="nav"><a href="#/deep-dives">Articles</a><a href="#/weekly">Weekly</a></nav>
   <div class="size" id="size" hidden><button type="button" id="smaller" aria-label="Smaller text">A</button><button type="button" id="bigger" aria-label="Larger text">A</button></div>
 </div><div class="prog" id="prog" hidden></div></header>
 <main id="main" tabindex="-1" style="outline:0"><noscript><p style="padding:40px">This reader needs JavaScript. The originals are at <a href="https://chamath.substack.com">chamath.substack.com</a>.</p></noscript></main>
@@ -226,11 +226,11 @@ const WEEK=[
 ['what-i-read-this-week-260705','5 Jul 2026','Meta Moves to Sell Its Excess AI Compute','Sovereign AI, Aramco backs an open-model neocloud']
 ].map(([id,date,title,dek])=>({id,date,title,dek}));
 /* issues.js is the only file the weekly run edits. Its issues have no Substack post, so they link out to `url`. */
-const DATA=window.CHAMATH||{issues:[],latest:[]},LATEST=DATA.latest;
+const DATA=window.CHAMATH||{issues:[]};
 for(const d of [...DATA.issues].reverse()){const {chart:c}=d;ART[d.id]=d.svg;
   DIVES.unshift({...d,art:d.id,short:d.short||d.title,fig:()=>c?bars(esc(c.title),c.rows.map(([l,v,x,w])=>[esc(l),esc(v),+x,+w]),esc(c.note)):''})}
-/* What a reader can get for free: the full text, only the introduction, or full text that was emailed with no web version. */
-const ACCESS={full:'Full article',intro:'Intro only',email:'Full, email only'};
+/* What this site shows: the whole article, our summary of an article read in full, or no more than the free introduction. */
+const ACCESS={full:'Full article',summary:'Summary',intro:'Intro only'};
 for(const d of DIVES)d.access??='intro';for(const d of WEEK)d.access='full';
 const tag=d=>ACCESS[d.access]?`<span class="tag ${d.access}">${ACCESS[d.access]}</span>`:'';
 let show='all';
@@ -242,24 +242,22 @@ function filter(v){
   for(const s of document.querySelectorAll('section.list')){let n=0;for(const a of s.querySelectorAll('a[data-access]')){a.hidden=v!=='all'&&a.dataset.access!==v;n+=!a.hidden}s.hidden=!n}
 }
 function home(){
-  const read=store.get('read',[]),[l,...rest]=DIVES,all=[...rest,...LATEST,...WEEK];
+  const read=store.get('read',[]),[l,...rest]=DIVES,all=[...rest,...WEEK];
   const mark=id=>read.includes(id)?' · <span class="done">Read</span>':'';
   return `<div class="lead" style="${vars(l)}"><div class="txt"><p>${tag(l)}</p><h1>${esc(l.title)}</h1><p class="dek">${esc(l.dek)}</p><a class="go" href="#/${l.id}">Read this issue</a></div><div class="art">${art(l.art)}</div></div>
 <section class="band"><div class="in"><div class="filter" role="group" aria-label="Filter articles">${[['all','All'],...Object.entries(ACCESS)].map(([k,t])=>[k,t,k==='all'?all.length:all.filter(d=>d.access===k).length]).filter(x=>x[2]).map(([k,t,n])=>`<button type="button" data-f="${k}" aria-pressed="${k===show}">${t} (${n})</button>`).join('')}</div>
-<p class="key">Intro only means the free version stops after the introduction, and the rest is for paid members.</p></div></section>
-<section class="band list" id="deep-dives"><div class="in"><div class="head"><h2>Deep dives</h2><p>One subject at a time, with a short version, a chart and the free introduction.</p></div>
+<p class="key">Summary means our own short version of an article we read in full. Intro only means the rest is for paid members.</p></div></section>
+<section class="band list" id="deep-dives"><div class="in"><div class="head"><h2>Articles</h2><p>One subject at a time, with a short version and the key numbers.</p></div>
 <div class="books">${rest.map(d=>`<a class="book" data-access="${d.access}" href="#/${d.id}" style="${vars(d)}"><div class="cover">${art(d.art)}<h3>${esc(d.short)}</h3></div><p>${tag(d)} <span style="white-space:nowrap">${d.date}</span>${mark(d.id)}</p></a>`).join('')}</div></div></section>
-<section class="band list" id="latest"><div class="in"><div class="head"><h2>Latest from the new site</h2><p>The newsletter moved in September. These open at research.socialcapital.com.</p></div>
-<div class="new">${LATEST.map(l=>`<a data-access="${esc(l.access)}" href="${esc(l.url||NEW)}" target="_blank" rel="noopener"><h3>${esc(l.title)}</h3><p>${tag(l)} ${esc(l.date)}, ${esc(l.by)}</p></a>`).join('')}</div></div></section>
 <section class="band list" id="weekly"><div class="in"><div class="head"><h2>What I Read This Week</h2><p>The Sunday round-up, plus one birthday letter.</p></div>
 <div class="week">${WEEK.map(d=>`<a data-access="full" href="#/${d.id}"><p>${d.date.replace(' 2026','')}${mark(d.id)} ${tag(d)}</p><h3>${esc(d.title)}</h3><p>${esc(d.dek)}</p></a>`).join('')}</div></div></section>`;
 }
 function issue(d,list){
   const i=list.indexOf(d),p=list[i-1],n=list[i+1],dive=list===DIVES;
   const link=(x,t)=>x?`<a href="#/${x.id}"><p>${t}</p><h3>${esc(x.short||x.title)}</h3></a>`:'';
-  const orig=d.url?`<div class="col" id="orig"><p>${d.access==='intro'?'Only the introduction is free. The rest is for paid members.':'This page has our summary. The full article is on the newsletter\'s own site.'} <a href="${esc(d.url)}" target="_blank" rel="noopener">Read ${esc(d.by)}'s ${d.access==='intro'?'introduction':'full article'}</a>.</p></div>`:`<div id="orig" aria-live="polite"><p class="note">Loading the original post…</p></div>`;
+  const orig=d.url?`<div class="col" id="orig"><p class="note">Our summary of ${d.access==='intro'?'the free introduction to an article':'an article'} by ${esc(d.by)}, ${d.date}. ${/\/p\//.test(d.url)?`<a href="${esc(d.url)}" target="_blank" rel="noopener">Source</a>`:'It was sent by email.'}</p></div>`:`<div id="orig" aria-live="polite"><p class="note">Loading the original post…</p></div>`;
   return (dive?`<article style="${vars(d)}"><div class="lead"><div class="txt"><p>${tag(d)} &nbsp;${d.date}</p><h1>${esc(d.title)}</h1><p class="dek">${esc(d.dek)}</p></div><div class="art">${art(d.art)}</div></div>
-<div class="body"><div class="col"><h2>The short version</h2>${d.brief.map(x=>`<p>${esc(x)}</p>`).join('')}${d.fig()}<h2>${d.url?'The original post':'The original introduction'}</h2></div>${orig}</div></article>`
+<div class="body"><div class="col"><h2>The short version</h2>${d.brief.map(x=>`<p>${esc(x)}</p>`).join('')}${d.fig()}${d.url?'':'<h2>The original introduction</h2>'}</div>${orig}</div></article>`
   :`<article><div class="plain"><div class="col"><p class="note">${tag(d)} &nbsp;${d.date}</p><h1>${esc(d.title)}</h1></div></div><div class="body">${orig}</div></article>`)
   +`<nav class="band" style="padding:clamp(48px,6vw,88px) var(--gut) 0" aria-label="More issues"><div class="in next">${link(p,'Newer')}${link(n,'Older')}</div></nav>`;
 }
@@ -302,7 +300,7 @@ async function original(d){
     const a=document.createElement('p');a.className='note';
     a.innerHTML=`${mins} min read, from the public feed. ${src}Open on Substack</a>${d.access==='intro'?'. This is the introduction only':''}.`;
     col.prepend(a);
-    if(d.access==='intro'){const s=document.createElement('p');s.className='stop';s.innerHTML=`The free introduction ends here. The full deep dive is a PDF for paid members. ${src}Open it on Substack</a>.`;col.append(s)}box.replaceChildren(col);
+    if(d.access==='intro'){const s=document.createElement('p');s.className='stop';s.innerHTML=`The free introduction ends here. The full deep dive is a PDF for paid members.`;col.append(s)}box.replaceChildren(col);
   }catch{if(box.isConnected)box.innerHTML=`<div class="col"><p>The original post didn't load. ${src}Read it on Substack</a> instead.</p></div>`}
 }
 
@@ -316,7 +314,7 @@ function route(){
   $('size').hidden=$('prog').hidden=!d;$('nav').hidden=!!d;
   document.title=d?`${d.title} | Learn With Me reader`:'Learn With Me: an unofficial reader';
   if(d){scrollTo(0,0);$('main').focus({preventScroll:true});if(!d.url)original(d);zk()}
-  else{const s=['deep-dives','latest','weekly'].includes(id)&&$(id);s?s.scrollIntoView():scrollTo(0,was?homeY:0)}
+  else{const s=['deep-dives','weekly'].includes(id)&&$(id);s?s.scrollIntoView():scrollTo(0,was?homeY:0)}
   progress();
 }
 function zk(){
