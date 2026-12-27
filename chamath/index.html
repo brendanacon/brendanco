@@ -229,7 +229,7 @@ const vars=d=>`--c:${d.c};--on:${d.on};--mark:${d.mark}`;
 function home(){
   const read=store.get('read',[]),[l,...rest]=DIVES;
   const mark=id=>read.includes(id)?' · <span class="done">Read</span>':'';
-  return `<div class="lead" style="${vars(l)}"><div class="txt"><h1>${esc(l.title)}</h1><p class="dek">${esc(l.dek)}</p><a class="go" href="#/${l.id}">Read the deep dive</a></div><div class="art">${art(l.art)}</div></div>
+  return `<div class="lead" style="${vars(l)}"><div class="txt"><h1>${esc(l.title)}</h1><p class="dek">${esc(l.dek)}</p><a class="go" href="#/${l.id}">Read this issue</a></div><div class="art">${art(l.art)}</div></div>
 <section class="band" id="deep-dives"><div class="in"><div class="head"><h2>Deep dives</h2><p>One subject at a time, with a short version, a chart and the original post.</p></div>
 <div class="books">${rest.map(d=>`<a class="book" href="#/${d.id}" style="${vars(d)}"><div class="cover">${art(d.art)}<h3>${esc(d.short)}</h3></div><p>${d.date}${mark(d.id)}</p></a>`).join('')}</div></div></section>
 <section class="band" id="latest"><div class="in"><div class="head"><h2>Latest from the new site</h2><p>The newsletter moved in September. These open at research.socialcapital.com.</p></div>
