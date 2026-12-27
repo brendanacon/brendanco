@@ -14,6 +14,7 @@ for(const i of d.issues){
   need(/^\d{1,2} [A-Z][a-z]{2} 20\d\d$/.test(i.date),`${n}: date like 26 Dec 2026`);
   need(text(i.title,120)&&!i.title.includes('…'),`${n}: full title`);need(!i.short||text(i.short,55),`${n}: short title up to 55 characters`);
   need(text(i.dek,200),`${n}: dek`);need(text(i.by,60),`${n}: by`);
+  need(['full','intro'].includes(i.access),`${n}: access is full or intro`);
   need(link(i.url),`${n}: url must be the clean original link, no query string`);
   const words=Array.isArray(i.brief)?i.brief.join(' ').split(/\s+/).length:0;
   need(i.brief?.length>=3&&i.brief.length<=5&&words>=90&&words<=260,`${n}: brief is 3 to 5 paragraphs, 90 to 260 words (now ${words})`);
@@ -24,7 +25,7 @@ for(const i of d.issues){
   if(i.chart){need(text(i.chart.title,90)&&text(i.chart.note,220),`${n}: chart title and note`);
     need(i.chart.rows?.length>=2&&i.chart.rows.every(r=>r.length===4&&text(r[0],60)&&text(r[1],24)&&+r[2]>=0&&+r[3]>0&&+r[2]+ +r[3]<=100.01),`${n}: chart rows are [label, value, start %, width %]`)}
 }
-for(const l of d.latest)need(text(l.title,140)&&text(l.date,12)&&text(l.by,60)&&link(l.url),`latest: ${l.title}`);
+for(const l of d.latest)need(text(l.title,140)&&text(l.date,12)&&text(l.by,60)&&link(l.url)&&['full','intro','email'].includes(l.access),`latest: ${l.title}`);
 need(d.latest.length<=8,'latest: keep at most 8');
 if(bad.length){console.error(bad.join('\n'));process.exit(1)}
 console.log(`OK: ${d.issues.length} issues, ${d.latest.length} latest`);
