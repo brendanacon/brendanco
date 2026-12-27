@@ -22,8 +22,9 @@ for(const i of d.issues){
   if(hex){const a=lum(i.c),b=lum(i.on);need((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,`${n}: text contrast on the cover is under 4.5`)}
   need(typeof i.svg==='string'&&i.svg.startsWith('<rect width="400" height="500"')&&i.svg.length<9000,`${n}: svg starts with a 400x500 ground`);
   need(!/<(script|style|foreignObject|image|use|a|iframe|animate|set)\b|\son\w+\s*=|href|url\(|javascript:/i.test(i.svg||''),`${n}: svg may only hold plain shapes`);
-  if(i.chart){need(text(i.chart.title,90)&&text(i.chart.note,220),`${n}: chart title and note`);
-    need(i.chart.rows?.length>=2&&i.chart.rows.every(r=>r.length===4&&text(r[0],60)&&text(r[1],24)&&+r[2]>=0&&+r[3]>0&&+r[2]+ +r[3]<=100.01),`${n}: chart rows are [label, value, start %, width %]`)}
+  need(!(i.chart&&i.charts),`${n}: use chart or charts, not both`);
+  for(const c of i.charts||(i.chart?[i.chart]:[])){need(text(c.title,90)&&text(c.note,220),`${n}: chart title and note`);
+    need(c.rows?.length>=2&&c.rows.every(r=>r.length===4&&text(r[0],60)&&text(r[1],24)&&+r[2]>=0&&+r[3]>0&&+r[2]+ +r[3]<=100.01),`${n}: chart rows are [label, value, start %, width %]`)}
 }
 if(bad.length){console.error(bad.join('\n'));process.exit(1)}
 console.log(`OK: ${d.issues.length} issues`);
