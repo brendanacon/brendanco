@@ -121,12 +121,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--mark);margin-top:10p
 }
 @media(max-width:480px){:root{--read:18px}.bar nav{gap:14px;font-size:15px}.bar .in{gap:12px}.name small{display:block;margin:0;line-height:1.2}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#archive summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;cursor:pointer;padding:12px 0;list-style:none}#archive summary::-webkit-details-marker{display:none}#archive summary::after{content:'+';margin-left:auto;font-size:28px;line-height:1}#archive details[open] summary::after{content:'\2212'}#archive summary h2{margin:0}#archive .books{margin-top:28px}
 </style>
 </head>
 <body>
 <header class="bar"><div class="in">
   <a class="name" href="#/"><span>Learn With Me <small>unofficial reader</small></span></a>
-  <nav id="nav"><a href="#/deep-dives">Articles</a><a href="#/weekly">Weekly</a></nav>
+  <nav id="nav"><a href="#/deep-dives">Deep dives</a><a href="#/articles">Articles</a><a href="#/weekly">Weekly</a></nav>
   <div class="size" id="size" hidden><button type="button" id="smaller" aria-label="Smaller text">A</button><button type="button" id="bigger" aria-label="Larger text">A</button></div>
 </div><div class="prog" id="prog" hidden></div></header>
 <main id="main" tabindex="-1" style="outline:0"><noscript><p style="padding:40px">This reader needs JavaScript. The originals are at <a href="https://chamath.substack.com">chamath.substack.com</a>.</p></noscript></main>
@@ -227,8 +228,9 @@ const WEEK=[
 ].map(([id,date,title,dek])=>({id,date,title,dek}));
 /* issues.js is the only file the weekly run edits. Its issues have no Substack post, so they link out to `url`. */
 const DATA=window.CHAMATH||{issues:[]};
-for(const d of [...DATA.issues].reverse()){const {chart:c}=d;ART[d.id]=d.svg;
-  DIVES.unshift({...d,art:d.id,short:d.short||d.title,fig:()=>c?bars(esc(c.title),c.rows.map(([l,v,x,w])=>[esc(l),esc(v),+x,+w]),esc(c.note)):''})}
+for(const d of DIVES)d.archive=true;
+for(const d of [...DATA.issues].reverse()){const cs=d.charts||(d.chart?[d.chart]:[]);ART[d.id]=d.svg;
+  DIVES.unshift({...d,art:d.id,short:d.short||d.title,fig:()=>cs.map(c=>bars(esc(c.title),c.rows.map(([l,v,x,w])=>[esc(l),esc(v),+x,+w]),esc(c.note))).join('')})}
 /* What this site shows: the whole article, our summary of an article read in full, or no more than the free introduction. */
 const ACCESS={full:'Full article',summary:'Summary',intro:'Intro only'};
 for(const d of DIVES)d.access??='intro';for(const d of WEEK)d.access='full';
@@ -240,17 +242,23 @@ function filter(v){
   show=v;
   for(const b of document.querySelectorAll('.filter button'))b.setAttribute('aria-pressed',b.dataset.f===v);
   for(const s of document.querySelectorAll('section.list')){let n=0;for(const a of s.querySelectorAll('a[data-access]')){a.hidden=v!=='all'&&a.dataset.access!==v;n+=!a.hidden}s.hidden=!n}
+  const a=$('archive')?.querySelector('details');if(a)a.open=v==='intro';
 }
+const book=(d,mark)=>`<a class="book" data-access="${d.access}" href="#/${d.id}" style="${vars(d)}"><div class="cover">${art(d.art)}<h3>${esc(d.short)}</h3></div><p>${tag(d)} <span style="white-space:nowrap">${d.date}</span>${mark(d.id)}</p></a>`;
 function home(){
   const read=store.get('read',[]),[l,...rest]=DIVES,all=[...rest,...WEEK];
   const mark=id=>read.includes(id)?' · <span class="done">Read</span>':'';
   return `<div class="lead" style="${vars(l)}"><div class="txt"><p>${tag(l)}</p><h1>${esc(l.title)}</h1><p class="dek">${esc(l.dek)}</p><a class="go" href="#/${l.id}">Read this issue</a></div><div class="art">${art(l.art)}</div></div>
 <section class="band"><div class="in"><div class="filter" role="group" aria-label="Filter articles">${[['all','All'],...Object.entries(ACCESS)].map(([k,t])=>[k,t,k==='all'?all.length:all.filter(d=>d.access===k).length]).filter(x=>x[2]).map(([k,t,n])=>`<button type="button" data-f="${k}" aria-pressed="${k===show}">${t} (${n})</button>`).join('')}</div>
-<p class="key">Summary means our own short version of an article we read in full. Intro only means the rest is for paid members.</p></div></section>
-<section class="band list" id="deep-dives"><div class="in"><div class="head"><h2>Articles</h2><p>One subject at a time, with a short version and the key numbers.</p></div>
-<div class="books">${rest.map(d=>`<a class="book" data-access="${d.access}" href="#/${d.id}" style="${vars(d)}"><div class="cover">${art(d.art)}<h3>${esc(d.short)}</h3></div><p>${tag(d)} <span style="white-space:nowrap">${d.date}</span>${mark(d.id)}</p></a>`).join('')}</div></div></section>
+<p class="key">Summary means our own short version of an article we read in full. Intro only means our summary of the free introduction, because the rest is for paid members.</p></div></section>
+<section class="band list" id="deep-dives"><div class="in"><div class="head"><h2>Deep dives</h2><p>The big questions, with the key numbers redrawn as charts.</p></div>
+<div class="books">${rest.filter(d=>d.dive).map(d=>book(d,mark)).join('')}</div></div></section>
+<section class="band list" id="articles"><div class="in"><div class="head"><h2>Articles</h2><p>One subject at a time, with a short version and the key numbers.</p></div>
+<div class="books">${rest.filter(d=>!d.dive&&!d.archive).map(d=>book(d,mark)).join('')}</div></div></section>
 <section class="band list" id="weekly"><div class="in"><div class="head"><h2>What I Read This Week</h2><p>The Sunday round-up, plus one birthday letter.</p></div>
-<div class="week">${WEEK.map(d=>`<a data-access="full" href="#/${d.id}"><p>${d.date.replace(' 2026','')}${mark(d.id)} ${tag(d)}</p><h3>${esc(d.title)}</h3><p>${esc(d.dek)}</p></a>`).join('')}</div></div></section>`;
+<div class="week">${WEEK.map(d=>`<a data-access="full" href="#/${d.id}"><p>${d.date.replace(' 2026','')}${mark(d.id)} ${tag(d)}</p><h3>${esc(d.title)}</h3><p>${esc(d.dek)}</p></a>`).join('')}</div></div></section>
+<section class="band list" id="archive"><div class="in"><details><summary><h2>Archive</h2><span>${rest.filter(d=>d.archive).length} older articles, introductions only</span></summary>
+<div class="books">${rest.filter(d=>d.archive).map(d=>book(d,mark)).join('')}</div></details></div></section>`;
 }
 function issue(d,list){
   const i=list.indexOf(d),p=list[i-1],n=list[i+1],dive=list===DIVES;
@@ -259,7 +267,7 @@ function issue(d,list){
   return (dive?`<article style="${vars(d)}"><div class="lead"><div class="txt"><p>${tag(d)} &nbsp;${d.date}</p><h1>${esc(d.title)}</h1><p class="dek">${esc(d.dek)}</p></div><div class="art">${art(d.art)}</div></div>
 <div class="body"><div class="col"><h2>The short version</h2>${d.brief.map(x=>`<p>${esc(x)}</p>`).join('')}${d.fig()}${d.url?'':'<h2>The original introduction</h2>'}</div>${orig}</div></article>`
   :`<article><div class="plain"><div class="col"><p class="note">${tag(d)} &nbsp;${d.date}</p><h1>${esc(d.title)}</h1></div></div><div class="body">${orig}</div></article>`)
-  +`<nav class="band" style="padding:clamp(48px,6vw,88px) var(--gut) 0" aria-label="More issues"><div class="in next">${link(p,'Newer')}${link(n,'Older')}</div></nav>`;
+  +`<nav class="band" style="padding:clamp(48px,6vw,88px) var(--gut) 0" aria-label="More issues"><div class="in next">${link(p,'Previous')}${link(n,'Next')}</div></nav>`;
 }
 
 /* The post is fetched when it is opened and rebuilt from an allowlist, so no markup from the feed reaches the page as is. */
@@ -314,7 +322,7 @@ function route(){
   $('size').hidden=$('prog').hidden=!d;$('nav').hidden=!!d;
   document.title=d?`${d.title} | Learn With Me reader`:'Learn With Me: an unofficial reader';
   if(d){scrollTo(0,0);$('main').focus({preventScroll:true});if(!d.url)original(d);zk()}
-  else{const s=['deep-dives','weekly'].includes(id)&&$(id);s?s.scrollIntoView():scrollTo(0,was?homeY:0)}
+  else{const s=['deep-dives','articles','weekly'].includes(id)&&$(id);s?s.scrollIntoView():scrollTo(0,was?homeY:0)}
   progress();
 }
 function zk(){
