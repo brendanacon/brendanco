@@ -86,6 +86,9 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 .set{display:grid;gap:22px;margin-top:12px}.set div{display:flex;flex-wrap:wrap;gap:8px}.set p{font-weight:600;margin-bottom:-14px}.set .pill{flex:1;padding:0 6px;font-size:15px}
 #view{width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--fb,#fff);overflow:auto;overscroll-behavior:contain}#view .box{min-width:100%;min-height:100%;display:grid;place-items:center}#view .crop{cursor:zoom-in}#view .turn{position:relative}#view .ic{position:fixed;z-index:2;top:max(8px,env(safe-area-inset-top));right:8px;background:#15161a;color:#fff}
 
+.wait{max-width:680px;margin:0 auto;padding:clamp(32px,5vw,56px) 20px}.wait span{display:block;font-weight:600;font-size:20px;margin-bottom:18px}.wait i{display:block;height:14px;border-radius:7px;background:var(--soft);margin-bottom:14px}
+.crop.lost::after{content:'This chart did not load. Tap to open it.';position:absolute;inset:0;display:grid;place-items:center;font:500 15px var(--sans);color:#5d6069}
+
 /* original slides */
 #reader{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--c);color:var(--on)}
 #reader :focus-visible{outline-color:var(--on)}
@@ -131,9 +134,11 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
 let K,books=[];const mem=new Map;
 const art={...window.COVERS,...Object.fromEntries((window.CHAMATH?.issues||[]).map(i=>[i.id,i]))};
-async function load(name){const r=await fetch('data/'+name);if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc.encode(name)},K,b.subarray(12)))}
+/* A stalled download is dropped and tried again rather than left hanging. */
+async function grab(name,n=2){const c=new AbortController,t=setTimeout(()=>c.abort(),n?9000:25000);try{const r=await fetch('data/'+name,{signal:c.signal});if(!r.ok)throw Error('net');return new Uint8Array(await r.arrayBuffer())}catch(e){if(!n)throw Error('net');await new Promise(f=>setTimeout(f,400));return grab(name,n-1)}finally{clearTimeout(t)}}
+async function load(name){const b=await grab(name);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc.encode(name)},K,b.subarray(12)))}
 /* Decrypted pages stay in memory only, and only the most recent ones. */
-function img(p){if(!mem.has(p[0])){mem.set(p[0],load(p[0]).then(b=>URL.createObjectURL(new Blob([b],{type:'image/webp'}))).catch(e=>{mem.delete(p[0]);throw e}));if(mem.size>40){const [k,v]=mem.entries().next().value;mem.delete(k);v.then(u=>setTimeout(()=>URL.revokeObjectURL(u),8000)).catch(()=>{})}}return mem.get(p[0])}
+function img(p){if(!mem.has(p[0])){mem.set(p[0],load(p[0]).then(b=>URL.createObjectURL(new Blob([b],{type:'image/webp'}))).catch(e=>{mem.delete(p[0]);throw e}));if(mem.size>24){const [k,v]=mem.entries().next().value;mem.delete(k);v.then(u=>setTimeout(()=>URL.revokeObjectURL(u),8000)).catch(()=>{})}}return mem.get(p[0])}
 const json=(b,k)=>b['_'+k]??=load(b[k]).then(d=>JSON.parse(dec.decode(d))).catch(e=>{delete b['_'+k];throw e});
 async function unlock(raw){
   const h=raw.replace(/^.*key=/,'').replace(/[^0-9a-f]/gi,'').toLowerCase();if(h.length!==32)throw Error('key');
@@ -176,12 +181,12 @@ async function route(){
   if(sub==='pages'||!b.article){slides(b);return}
   $('reader').hidden=true;document.body.style.overflow='';if(B===b&&!$('art').hidden&&jump==null)return;
   B=b;$('home').hidden=true;$('art').hidden=false;document.title=b.title;paint(b,$('art'));paint(b,$('toc'));$('page').replaceChildren(hero(b));scrollTo(0,0);
-  try{A=await json(b,'article')}catch{const d=el('div','toc'),r=el('button','pill','Try again');d.append(el('h2','','This did not load'),r);r.onclick=()=>{B=null;route()};$('page').append(d);return}
-  if(B!==b)return;write(b);
+  const w=wait();$('page').append(w);let got;try{got=await json(b,'article');if(B!==b||!w.isConnected)return;A=got;await write(b);w.remove()}catch(e){console.error(e);if(B!==b||!w.isConnected)return;w.remove();document.querySelectorAll('#page>:not(.hero)').forEach(e=>e.remove());const d=el('div','toc'),r=el('button','pill','Try again');d.append(el('h2','','This did not load'),r);r.onclick=()=>{B=null;route()};const o=el('button','pill','Open the original pages');o.onclick=()=>location.hash=b.id+'/pages';d.append(' ',o);$('page').append(d)}
 }
+function wait(){const d=el('div','wait');d.setAttribute('role','status');d.append(el('span','','Opening'),...[92,100,84,0,96,100,70].map(v=>{const i=el('i');i.style.width=v+'%';return i}));return d}
 function hero(b){const h=el('header','hero'),d=el('div','in'),p=el('div','pic');d.append(el('h1','',b.title),el('p','',`Chamath Palihapitiya, ${b.date}. ${b.words?mins(b.words)+' min read':''}${b.figs?` with ${b.figs} charts`:''}.`));p.append(pic(b,'xMidYMid slice','0 190 400 300'));h.append(d,p);return h}
 function rich(e,r){r.forEach(([t,s],i)=>{if(i)e.append(' ');e.append(s==='k'?el('em','k',t):s==='b'?el('b','',t):t)});return e}
-const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const c=e.target;try{c._img.src=await img(c._p)}catch{c.onclick=()=>{io.observe(c)}}}),{rootMargin:'1400px 0px'});
+const io=new IntersectionObserver(es=>es.forEach(async e=>{const c=e.target;c._near=e.isIntersecting;if(!c._near){if(c._img.src)c._img.removeAttribute('src');return}if(c._img.src)return;try{const u=await img(c._p);if(c._near)c._img.src=u}catch{c.classList.add('lost')}}),{rootMargin:'1400px 0px'});
 function crop(x){const c=el('button','crop'),[l,t,r,b]=x.box,w=r-l,h=b-t,p=B.pages[x.p-1],i=new Image,s=v=>v*100+'%';c.style.cssText=`aspect-ratio:${w}/${h};--fb:${x.bg}`;c.setAttribute('aria-label','Enlarge chart. '+(x.alt||'').slice(0,160));i.alt='';i.style.cssText=`width:${s(p[1]/w)};left:${s(-l/w)};top:${s(-t/h)}`;c.append(i);
   for(const [a,d,e,f] of x.hide){const m=el('i');m.style.cssText=`left:${s((a-l)/w)};top:${s((d-t)/h)};width:${s((e-a)/w)};height:${s((f-d)/h)}`;c.append(m)}c._img=i;c._p=p;return c}
 function figure(x){const f=el('figure','fig'),pan=el('div','pan'),c=crop(x),w=x.box[2]-x.box[0],W=Math.min(innerWidth,880),size=x.em*W/w;pan.style.setProperty('--fb',x.bg);
@@ -189,15 +194,17 @@ function figure(x){const f=el('figure','fig'),pan=el('div','pan'),c=crop(x),w=x.
   io.observe(c);c.onclick=()=>enlarge(x);pan.append(c);f.append(pan);if(x.src){const s=el('figcaption','src',(/[,;|]/.test(x.src)?'Sources: ':'Source: ')+x.src.replace(/\s*\|\s*/g,', '));f.append(s)}return f}
 function table(x){const d=el('div','tbl'),t=el('table'),[h,...rows]=x.rows,th=el('thead'),tr=el('tr'),tb=el('tbody');if(x.cap)d.append(el('p','cap',x.cap));for(const c of h)tr.append(el('th','',c));th.append(tr);for(const r of rows){const q=el('tr');r.forEach((c,i)=>{const y=el('td','',c);y.dataset.h=h[i]||'';q.append(y)});tb.append(q)}t.append(th,tb);d.append(t);if(x.src)d.append(el('p','src','Source: '+x.src));return d}
 function cardset(x){const d=el('div','cards'),g=el('div','g');if(x.cap)d.append(el('p','cap',x.cap));for(const c of x.c){const y=el('div');if(c.k)y.append(el('p','n',c.k));if(c.h)y.append(el('h4','',c.h));for(const p of c.p)y.append(el('p','',p));g.append(y)}d.append(g);if(x.src)d.append(el('p','src','Source: '+x.src));return d}
-function write(b){
+async function write(b){
   const w=el('div','txt');w.dataset.face=st.get('face','');blocks=[];chs=[];let list=null;const wc=x=>flat(x).split(' ').length+(x.t==='fig'?25:0);
-  A.forEach((x,i)=>{let e;if(x.t!=='li')list=null;
+  const make=(x,i)=>{let e;if(x.t!=='li')list=null;
     if(x.t==='ch'){const n=chs.length+1;e=el('div','ch');e.append(el('span','',String(n)),el('h2','',x.s));if(x.sub)e.append(el('p','',x.sub));chs.push({i,s:x.s,w:0})}
     else if(x.t==='h')e=el('h3','',x.s);else if(x.t==='p')e=rich(el('p'),x.r);else if(x.t==='k')e=rich(el('p','take'),x.r.map(r=>[r[0],'']));else if(x.t==='q')e=rich(el('blockquote'),x.r);
     else if(x.t==='li'){const k=x.n?'ol':'ul';if(!list||list.localName!==k){list=el(k);if(x.n)list.start=parseInt(x.n);w.append(list)}e=rich(el('li'),x.r);list.append(e)}
     else if(x.t==='fig')e=figure(x);else if(x.t==='tab')e=table(x);else e=cardset(x);
     if(chs.length)chs.at(-1).w+=wc(x);if(x.t!=='li')w.append(e);
-    if(x.src&&'pkhqli'.includes(x.t)&&x.t!=='ch')w.append(el('p','src',(/[,;|]/.test(x.src)?'Sources: ':'Source: ')+x.src.replace(/\s*\|\s*/g,', ')));blocks.push(e)});
+    if(x.src&&'pkhqli'.includes(x.t)&&x.t!=='ch')w.append(el('p','src',(/[,;|]/.test(x.src)?'Sources: ':'Source: ')+x.src.replace(/\s*\|\s*/g,', ')));return e};
+  /* one bad block must never cost the reader the rest */
+  A.forEach((x,i)=>{let e;try{e=make(x,i)}catch(err){console.error('block',i,err);e=el('p','',flat(x));w.append(e)}blocks.push(e)});
   const at=pos()[b.id],hero=$('page').firstChild;if(at?.pc>.01&&at.pc<.985){const g=el('button','pill','Keep reading');g.onclick=()=>to(at.b,false);hero.firstChild.append(g)}
   if(chs.length>1){const c=el('nav','toc'),l=el('div','list');c.setAttribute('aria-label','Chapters');l.append(...items());c.append(el('h2','','Chapters'),l);$('page').append(c)}
   $('page').append(w,ending(b));$('toclist').replaceChildren(...items(true));look();if(jump!=null){to(jump,false);jump=null}tick();
