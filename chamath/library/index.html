@@ -71,13 +71,14 @@ mark{background:var(--mark);color:#15161a}
 <div class="bot"><div class="strip" id="strip"></div><div class="count"><span id="pn" aria-live="polite"></span><span id="left"></span></div></div>
 </section>
 <script src="../issues.js"></script>
+<script src="covers.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),enc=new TextEncoder,dec=new TextDecoder;
 const st={get(k,d){try{return JSON.parse(localStorage.getItem('chamath.lib.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('chamath.lib.'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('chamath.lib.'+k)}catch{}}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
 let K,books=[];const mem=new Map;
-const art=Object.fromEntries((window.CHAMATH?.issues||[]).map(i=>[i.id,i]));
+const art={...window.COVERS,...Object.fromEntries((window.CHAMATH?.issues||[]).map(i=>[i.id,i]))};
 async function load(name){const r=await fetch('data/'+name);if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc.encode(name)},K,b.subarray(12)))}
 const url=b=>URL.createObjectURL(new Blob([b],{type:'image/webp'}));
 /* Decrypted pages are kept only in memory, and only the most recent few. */

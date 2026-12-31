@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Adds a PDF to the locked library. Everything written here is encrypted; the key never goes in the repo.
 
-LIBRARY_KEY=... python3 chamath/library/pack.py file.pdf --id ai-stack --title "..." --date "1 May 2026" [--kind full|intro] [--pages 1-4]
+LIBRARY_KEY=... python3 chamath/library/pack.py file.pdf --id ai-stack --title "..." --date "1 May 2026" (or "May 2026") [--kind full|intro] [--pages 1-4]
 Running it again with the same --id replaces that book and removes its old pages."""
 import argparse,hashlib,hmac,io,json,os,re,subprocess,sys,tempfile
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
@@ -42,6 +43,12 @@ with ThreadPoolExecutor(4) as ex:
 tf=name(b't'+a.id.encode()+thumbs);put(tf,thumbs);xf=name(b'x'+a.id.encode()+json.dumps(texts).encode());put(xf,json.dumps(texts).encode())
 book=dict(id=a.id,title=a.title,date=a.date,kind=a.kind,pages=pages,thumbs=tf,text=xf)
 shelf['books']=[book if b is old else b for b in shelf['books']] if old else shelf['books']+[book]
+def when(b):
+    for f in ('%d %b %Y','%b %Y'):
+        try:return datetime.strptime(b['date'],f)
+        except ValueError:pass
+    sys.exit('Write dates like "4 Dec 2026" or "Apr 2025": '+b['date'])
+shelf['books'].sort(key=when,reverse=True)
 put('shelf.bin',json.dumps(shelf).encode())
 keep={'shelf.bin'}|{f for b in shelf['books'] for f in [b['thumbs'],b['text'],*[p[0] for p in b['pages']]]}
 for f in D.glob('*.bin'):
