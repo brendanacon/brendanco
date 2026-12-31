@@ -32,8 +32,15 @@ def one(j):
     r['port']=im.height>im.width;return r
 txt=lambda b:b.get('s') or ' '.join(t for t,_ in b.get('r',[]))
 clean=lambda s:re.sub(r'\b(S&P|10-[KQ])(?=[a-z]{2})',r'\1 ',tidy(s))
-tidy=lambda s:re.sub(r'^(?:e@ )?[@=©¢°*]\s+','',re.sub(r'\b([B-HJ-Z]) (?=[a-z]{3,})',r'\1',re.sub(r'\s+([,.;:!?])(?=\s|$)',r'\1',re.sub(r'\s+',' ',s)))).strip()
+VOC=set()
+# a whole sentence is a line of the story, not a chapter title
+notch=lambda s:s.endswith((':','.')) and not s.endswith('..') or len(s.split())>=10 and sum(w[:1].isupper() for w in s.split())<.5*len(s.split())
+tidy=lambda s:re.sub(r'^(?:e@ )?[@=©¢°*]\s+','',re.sub(r'\b([B-HJ-Z]) ([a-z]{3,})',lambda m:m[1]+m[2] if m[1]+m[2] in VOC else m[0],re.sub(r'\s+([,.;:!?])(?=\s|$)',r'\1',re.sub(r'\s+',' ',s)))).strip()
 def join(book,pages):
+    # in decks with black chapter slides, a light one holding a sentence is just the next line of the story
+    dark=sum(bool(p.get('dark')) for p in pages)>=3
+    for p in pages:
+        if p.get('say') and not p['dark'] and (dark or re.search(r'[.…]$',txt(p['b'][0])) and len(txt(p['b'][0]).split())>7):p['kind']='';p['b']=[p['say']]
     out=[];chap=[];divs=sum(p['kind']=='ch' for p in pages);last=None;kicks=[p['kick'] for p in pages if p['kick']];like=lambda a,b:difflib.SequenceMatcher(None,a.lower(),b.lower()).ratio()>.72 or b.lower().startswith(a.lower()[:9])
     usek=divs<3 and 2<=len(set(kicks))<=20;skip=re.compile(r'(table of contents|what we.ll cover|contents|thank you)\b',re.I)
     for p in pages:
@@ -46,7 +53,7 @@ def join(book,pages):
                 for q in ([b['r'][0]] if b.get('r') else []):q[0]=re.sub(r'^\W*'+p['tag']+r'\b\s*','',q[0])
                 if b.get('s'):b['s']=re.sub(r'^\W*'+p['tag']+r'\s+','',b['s'])
             bs=[dict(t='ch',s=p['tag']),*[b for b in bs if b['t'] not in 'phlik' or txt(b).strip()]]
-        elif p['part'] and bs[0]['t']=='h':bs=[dict(t='ch',s=bs[0]['s']),*[b for b in bs[1:] if b is not bar or b.get('nw',0)>12]]
+        elif p['part'] and bs[0]['t']=='h':bs=[dict(t='ch',s=bs[0]['s'].rstrip('.'),part=1),*[b for b in bs[1:] if b is not bar or b.get('nw',0)>12]]
         k=re.sub(r'^(Chapter|Part|Section)\s*\d+\s*[:.·-]\s*','',p['kick']).strip()
         if usek and k and not re.fullmatch(r'(Chapter|Part|Section)\s*\w*',k) and not(last and like(k,last)):out.append(dict(t='ch',s=k,p=p['n']));last=k
         for b in bs:
@@ -67,6 +74,9 @@ def join(book,pages):
     res=[]
     for b in out:
         s=txt(b)
+        if b['t']=='ch':
+            b['s']=s=re.sub(r'(World War) [|l]$',r'\1 I',s)
+            if not b.pop('part',0) and notch(s):b=dict(t='p',p=b['p'],r=[[s,'']])
         if b['t'] in('p','li') and re.search(r' [●•] ',s):
             for i,x in enumerate(re.split(r' [●•] ',s)):res.append(dict(b,t=b['t'] if not i else 'li',r=[[x.strip(),'']]))
         else:res.append(b)
@@ -83,7 +93,7 @@ def main():
         for b in shelf['books']:
             if a.ids and b['id'] not in a.ids or not a.ids and not a.all and b.get('article'):continue
             T=json.loads(get(b['text']));pages=list(ex.map(one,[(b['id'],i+1,p[0],T[i]) for i,p in enumerate(b['pages'])],chunksize=4))
-            art=join(b,pages);raw=json.dumps(art,ensure_ascii=False,separators=(',',':')).encode();n=hmac.new(mac,b'a'+b['id'].encode()+raw,hashlib.sha256).hexdigest()[:24]+'.bin'
+            VOC.clear();VOC.update(re.sub(r'\W+$','',w) for t in T for w in t.split());art=join(b,pages);raw=json.dumps(art,ensure_ascii=False,separators=(',',':')).encode();n=hmac.new(mac,b'a'+b['id'].encode()+raw,hashlib.sha256).hexdigest()[:24]+'.bin'
             if b.get('article')!=n:
                 put(n,raw)
                 if b.get('article'):(D/b['article']).unlink(missing_ok=True)
