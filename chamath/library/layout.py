@@ -329,6 +329,7 @@ def slide(im,tsv,true,n):
         tk={bare(w) for w in true.split()};T=[l for l in ls if sum(bare(w['t']) in tk for w in l['w'])>=.6*len(l['w']) and 'SOCIAL' not in l['t'] and not re.fullmatch(r'(Chapter|Part|Section) ?\d+|\d+',l['t']) and l['em']>=20 and re.search(r'[A-Za-z]{2}|\d',l['t'])]
         if T:
             T.sort(key=lambda l:(round(l['base']/12),l['x']));mend(T,true);e=max(l['em'] for l in T);first=next(i for i,l in enumerate(T) if l['em']>.8*e);end=next((i for i in range(first,len(T)) if T[i]['em']<=.8*e),len(T))
+            style(T,a,np.median(a[4:12,4:200].reshape(-1,3),0).astype(int));res['say']=block([dict(l,bul=False) for l in T]);res['dark']=bool(np.median(a[4:12,4:200])<128)
             res['kind']='ch';res['b']=[dict(t='ch',s=' '.join(l['t'] for l in T[first:end]),sub=' '.join(l['t'] for l in T[end:]))];return res
     foot=[l for l in ls if l['y']>.885*H and l['em']<24 or l['y']>.9*H and l['x']>.25*W or re.match(r'Sources?:',l['t']) and l['y']>.8*H]
     sy=min([l['y'] for l in foot if re.match(r'(Sources?|Note)\b',l['t'])] or [H])
