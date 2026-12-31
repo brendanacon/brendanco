@@ -50,7 +50,7 @@ def when(b):
     sys.exit('Write dates like "4 Dec 2026" or "Apr 2025": '+b['date'])
 shelf['books'].sort(key=when,reverse=True)
 put('shelf.bin',json.dumps(shelf).encode())
-keep={'shelf.bin'}|{f for b in shelf['books'] for f in [b['thumbs'],b['text'],*[p[0] for p in b['pages']]]}
+keep={'shelf.bin'}|{f for b in shelf['books'] for f in [b['thumbs'],b['text'],b.get('article'),*[p[0] for p in b['pages']]]}
 for f in D.glob('*.bin'):
     if f.name not in keep:f.unlink()
 print(f"{a.id}: {len(pages)} pages. Library is {sum(f.stat().st_size for f in D.glob('*.bin'))/1e6:.1f} MB")
