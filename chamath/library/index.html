@@ -192,16 +192,17 @@ const time=b=>b.words?`${mins(size(b,b.better))} min`:`${b.pages.length} pages`;
 function book(b){const e=el('button','book'),at=best(pos(),b),pc=share(at);paint(b,e);const c=el('div','cover');c.append(pic(b),el('h3','',name(b)));e.append(c);if(pc>.01||begun(at)){const m=el('div','meter'),i=el('i');i.style.width=pc*100+'%';m.append(i);e.append(m)}
   e.append(el('p','',at?.f?'Finished':begun(at)?`${left(b,at)} min left`:time(b)));e.onclick=()=>open(b);return e}
 const hrs=w=>{const m=Math.round(w/230),h=m/60|0;return h?`${h} hr${m%60?` ${m%60} min`:''}`:`${m} min`};
-const KINDS=[['All',()=>true],['Reading',begun],['Not started',e=>!e?.f&&!begun(e)],['Finished',e=>!!e?.f]];let kind=0;
+const KINDS=[['All',()=>true],['Reading',begun],['Not started',e=>!e?.f&&!begun(e)],['Finished',e=>!!e?.f]];let kind=0,ai=false;
 function shelf(){
   $('lock').hidden=true;$('shelf').hidden=false;const q=pos(),p=Object.fromEntries(books.map(b=>[b.id,best(q,b)])),len=b=>size(b,p[b.id]?p[b.id].v:b.better),all=books.reduce((n,b)=>n+len(b),0),got=books.reduce((n,b)=>n+len(b)*share(p[b.id]),0),done=books.filter(b=>p[b.id]?.f).length;
   $('stat').textContent=got/230>=1?`${done} of ${books.length} finished. ${hrs(got)} read, ${hrs(all-got)} to go.`:`${books.length} on the shelf, ${hrs(all)} of reading. Pick one.`;
   $('total').hidden=got/230<1;$('total').firstChild.style.width=got/all*100+'%';
   const cur=books.filter(b=>begun(p[b.id])).sort((a,b)=>p[b.id].t-p[a.id].t)[0];$('cont').replaceChildren();
   if(cur){const e=p[cur.id],g=el('button','go'),d=el('div');paint(cur,g);const bar=el('div','bar'),i=el('i');i.style.width=Math.max(1,share(e)*100)+'%';bar.append(i);d.append(el('p','','Pick up where you left off'),el('h2','',name(cur)),bar,el('p','',`${left(cur,e)} min left${e.c?`. You were in “${e.c}”.`:''}`));g.append(d,pic(cur,'xMidYMid slice','0 190 400 300'));g.onclick=()=>open(cur);$('cont').append(g)}
-  $('kinds').hidden=!books.some(b=>p[b.id]?.f||begun(p[b.id]));
-  $('kinds').replaceChildren(...KINDS.map(([s,f],i)=>{const n=books.filter(b=>f(p[b.id])).length,e=el('button','pill'+(i===kind?' on':''),`${s} ${n}`);e.setAttribute('aria-pressed',i===kind);e.onclick=()=>{kind=i;shelf();$('kinds').children[i].focus()};return e}));
-  const show=books.filter(b=>$('kinds').hidden||KINDS[kind][1](p[b.id]));$('books').replaceChildren(...show.map(book));if(!show.length)$('books').append(el('p','sub','Nothing here yet.'));
+  const any=books.some(b=>p[b.id]?.f||begun(p[b.id])),some=books.some(b=>b.better)&&!books.every(b=>b.better),on=some&&ai,pool=on?books.filter(b=>b.better):books,k=any?kind:0;$('kinds').hidden=!any&&!some;
+  const pill=(s,y,f)=>{const e=el('button','pill'+(y?' on':''),s);e.setAttribute('aria-pressed',y);e.onclick=()=>{const i=[...$('kinds').children].indexOf(e);f();shelf();$('kinds').children[i]?.focus()};return e};
+  $('kinds').replaceChildren(...any?KINDS.map(([s,f],i)=>pill(`${s} ${pool.filter(b=>f(p[b.id])).length}`,i===k,()=>{kind=i})):[],...some?[pill(`AI enhanced ${books.filter(b=>b.better&&KINDS[k][1](p[b.id])).length}`,on,()=>{ai=!ai})]:[]);
+  const show=pool.filter(b=>KINDS[k][1](p[b.id]));$('books').replaceChildren(...show.map(book));if(!show.length)$('books').append(el('p','sub','Nothing here yet.'));
 }
 function hits(list){const h=$('hits');h.hidden=!list.length;h.replaceChildren(...list.map(({b,i,v,s,note})=>{const e=el('button','hit'),d=el('span');e.append(el('b','',name(b)+(b.better?v?', enhanced':', original':'')));if(s)d.append(s[0],el('mark','',s[1]),s[2]);else d.textContent=note;e.append(d);e.onclick=()=>open(b,i,v);return e}))}
 let run=0,tm;
