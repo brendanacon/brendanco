@@ -42,6 +42,7 @@ with ThreadPoolExecutor(4) as ex:
         f=name(a.id.encode()+img);put(f,img);pages.append([f,w,h,len(thumbs),len(th)]);thumbs+=th;texts.append(text)
 tf=name(b't'+a.id.encode()+thumbs);put(tf,thumbs);xf=name(b'x'+a.id.encode()+json.dumps(texts).encode());put(xf,json.dumps(texts).encode())
 book=dict(id=a.id,title=a.title,date=a.date,kind=a.kind,pages=pages,thumbs=tf,text=xf)
+if old and old.get('better'):book['better']=old['better']
 shelf['books']=[book if b is old else b for b in shelf['books']] if old else shelf['books']+[book]
 def when(b):
     for f in ('%d %b %Y','%b %Y'):
@@ -50,7 +51,7 @@ def when(b):
     sys.exit('Write dates like "4 Dec 2026" or "Apr 2025": '+b['date'])
 shelf['books'].sort(key=when,reverse=True)
 put('shelf.bin',json.dumps(shelf).encode())
-keep={'shelf.bin'}|{f for b in shelf['books'] for f in [b['thumbs'],b['text'],b.get('article'),*[p[0] for p in b['pages']]]}
+keep={'shelf.bin'}|{f for b in shelf['books'] for f in [b['thumbs'],b['text'],b.get('article'),b.get('better',{}).get('file'),*[p[0] for p in b['pages']]]}
 for f in D.glob('*.bin'):
     if f.name not in keep:f.unlink()
 print(f"{a.id}: {len(pages)} pages. Library is {sum(f.stat().st_size for f in D.glob('*.bin'))/1e6:.1f} MB")
