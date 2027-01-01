@@ -1,0 +1,17 @@
+name = "chamath-library"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "SHELF"
+class_name = "Shelf"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Shelf"]
+
+[vars]
+ORIGINS = "https://brendanco.com,https://www.brendanco.com"
+# SHA-256 of the one storage id this worker serves. The id comes from the library key.
+ALLOW = "b5103bd4bb5733b4720516e599f83efe21fdc64256f7019c04265ec24f833215"
