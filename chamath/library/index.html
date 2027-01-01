@@ -122,7 +122,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 </head>
 <body>
 <div id="home">
-<header class="top"><b>Library</b><a href="../">Main site</a></header>
+<header class="top"><b>Library</b></header>
 <main>
 <section id="lock" hidden><h1>This library is locked</h1><p class="sub">Open it with your private link, or paste the key here. This device will remember it.</p>
 <form><input id="key" type="password" autocomplete="off" aria-label="Library key" placeholder="Library key"><button class="pill on">Open</button></form><p role="alert"></p></section>
@@ -140,7 +140,6 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <div class="toast" id="toast" role="status" hidden><span></span><button></button><button aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <dialog id="view" aria-label="Chart"><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="box"></div></dialog>
 <section id="reader" role="dialog" aria-modal="true" aria-label="Original pages" hidden><div class="rt"><button class="ic" id="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="rt"></h2></div><div class="stage" id="stage"></div><div class="bot"><button class="pill" id="pv">Previous</button><span id="pn" aria-live="polite"></span><button class="pill" id="nx">Next</button></div></section>
-<script src="../issues.js"></script>
 <script src="covers.js"></script>
 <script src="progress.js"></script>
 <script>
@@ -150,7 +149,7 @@ const st={get(k,d){try{return JSON.parse(localStorage.getItem('chamath.lib.'+k))
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
 let K,books=[];const mem=new Map;
-const art={...window.COVERS,...Object.fromEntries((window.CHAMATH?.issues||[]).map(i=>[i.id,i]))};
+const art=window.COVERS;
 /* A stalled download is dropped and tried again rather than left hanging. */
 async function grab(name,n=2){const c=new AbortController,t=setTimeout(()=>c.abort(),n?9000:25000);try{const r=await fetch('data/'+name,{signal:c.signal});if(!r.ok)throw Error('net');return new Uint8Array(await r.arrayBuffer())}catch(e){if(!n)throw Error('net');await new Promise(f=>setTimeout(f,400));return grab(name,n-1)}finally{clearTimeout(t)}}
 async function load(name){const b=await grab(name);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc.encode(name)},K,b.subarray(12)))}
