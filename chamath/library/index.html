@@ -39,6 +39,9 @@ main h1{font-size:clamp(34px,4.6vw,56px)}
 .cover svg{position:absolute;inset:0;width:100%;height:100%}.cover h3{position:relative;z-index:1;padding:9% 7% 0 10%;text-wrap:pretty;font-size:clamp(16px,1.75vw,23px)}
 .meter{height:5px;border-radius:9px;background:var(--rule);margin-top:14px;overflow:hidden}.meter i{display:block;height:100%;background:var(--link)}
 .book p{color:var(--mute);font-size:15px;margin-top:8px}
+.total{display:flex;height:8px;max-width:560px;margin-top:18px;border-radius:9px;background:var(--rule);overflow:hidden}.total i{background:var(--link)}
+.sync{color:var(--mute);font-size:15px;margin-top:10px;min-height:1.5em}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}.kinds .pill{padding:0 14px;font-size:15px}
 .hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:44px}
 .hit{text-align:left;background:var(--soft);border:0;border-radius:10px;padding:16px}.hit span{font-size:15px;color:var(--mute)}.hit b{display:block;color:var(--ink);line-height:1.25;margin-bottom:4px}
 mark{background:#ffd45c;color:#15161a}
@@ -79,6 +82,8 @@ mark{background:#ffd45c;color:#15161a}
 .cap{font:600 16px/1.4 var(--sans);margin-bottom:12px}
 .cards{max-width:920px!important;font:16px/1.5 var(--sans)}.cards .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}.cards .g>div{background:var(--soft);border-radius:10px;padding:18px 20px}.cards h4{margin:0 0 6px;font-size:17px;line-height:1.3;font-weight:600;color:var(--acc)}.cards .n{font-weight:600;color:var(--mute);font-size:15px}.cards p+p{margin-top:6px}
 .end{text-align:center;padding:clamp(48px,8vw,96px) 20px;border-top:1px solid var(--rule);display:grid;justify-items:center;gap:20px;position:relative;overflow:hidden}.end h2{font-size:clamp(28px,4vw,44px)}.end .book{width:220px}
+.toast{position:fixed;z-index:12;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.3;box-shadow:0 10px 30px -8px #0008}
+.toast button{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;font-weight:600;text-decoration:underline;text-underline-offset:4px}.toast :focus-visible{outline-color:var(--bg)}.toast svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .bit{position:absolute;top:30%;left:50%;width:11px;height:17px;pointer-events:none}
 dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop{background:#0009}
 .sheet{width:min(480px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto;padding:16px 20px 40px;overflow:auto}
@@ -111,21 +116,23 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <main>
 <section id="lock" hidden><h1>This library is locked</h1><p class="sub">Open it with your private link, or paste the key here. This device will remember it.</p>
 <form><input id="key" type="password" autocomplete="off" aria-label="Library key" placeholder="Library key"><button class="pill on">Open</button></form><p role="alert"></p></section>
-<section id="shelf" hidden><div id="cont"></div><h1>Your deep dives</h1><p class="sub" id="stat"></p>
+<section id="shelf" hidden><div id="cont"></div><h1>Your deep dives</h1><p class="sub" id="stat"></p><div class="total" id="total" hidden><i></i></div><p class="sync" id="sync" role="status"></p>
 <div class="tools"><input class="find" id="q" type="search" placeholder="Search every deep dive" aria-label="Search every deep dive"><button class="pill" id="kept" aria-pressed="false">Saved</button><button class="pill" id="luck">Surprise me</button></div>
-<p id="msg" class="sub" role="status" style="margin:-16px 0 20px"></p><div class="hits" id="hits" hidden></div><div class="books" id="books"></div></section>
+<p id="msg" class="sub" role="status" style="margin:-16px 0 20px"></p><div class="hits" id="hits" hidden></div><div class="kinds" id="kinds" role="group" aria-label="Show"></div><div class="books" id="books"></div></section>
 </main></div>
 <article id="art" hidden>
 <div class="nav" id="nav"><button class="ic" id="back" aria-label="Back to the library"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p id="where"></p>
 <button class="ic" id="save" aria-label="Save your place" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button><button class="ic" id="aa" aria-label="Text and colours">Aa</button><button class="ic" id="menu" aria-label="Contents"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><i id="prog"></i></div>
 <div id="page"></div></article>
-<dialog class="sheet" id="toc" aria-label="Contents"><div class="hd"><h2>Contents</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="list" id="toclist"></div><p style="margin-top:24px"><button class="pill" id="slides">See the original pages</button></p></dialog>
+<dialog class="sheet" id="toc" aria-label="Contents"><div class="hd"><h2>Contents</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="list" id="toclist"></div><p style="margin-top:24px;display:flex;flex-wrap:wrap;gap:10px"><button class="pill" id="fin">Mark as finished</button><button class="pill" id="slides">See the original pages</button></p></dialog>
 <dialog class="sheet" id="look" aria-label="Text and colours"><div class="hd"><h2>Text and colours</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="set"><p>Size</p><div data-set="size"><button class="pill" data-v="17">Small</button><button class="pill" data-v="">Medium</button><button class="pill" data-v="22">Large</button><button class="pill" data-v="25">Largest</button></div><p>Typeface</p><div data-set="face"><button class="pill" data-v="">Serif</button><button class="pill" data-v="sans">Sans</button></div><p>Colours</p><div data-set="theme"><button class="pill" data-v="">Automatic</button><button class="pill" data-v="light">White</button><button class="pill" data-v="sepia">Cream</button><button class="pill" data-v="dark">Dark</button></div></div></dialog>
+<div class="toast" id="toast" role="status" hidden><span></span><button></button><button aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <dialog id="view" aria-label="Chart"><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="box"></div></dialog>
 <section id="reader" role="dialog" aria-modal="true" aria-label="Original pages" hidden><div class="rt"><button class="ic" id="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="rt"></h2></div><div class="stage" id="stage"></div><div class="bot"><button class="pill" id="pv">Previous</button><span id="pn" aria-live="polite"></span><button class="pill" id="nx">Next</button></div></section>
 <script src="../issues.js"></script>
 <script src="covers.js"></script>
+<script src="progress.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),enc=new TextEncoder,dec=new TextDecoder;
@@ -142,22 +149,46 @@ function img(p){if(!mem.has(p[0])){mem.set(p[0],load(p[0]).then(b=>URL.createObj
 const json=(b,k)=>b['_'+k]??=load(b[k]).then(d=>JSON.parse(dec.decode(d))).catch(e=>{delete b['_'+k];throw e});
 async function unlock(raw){
   const h=raw.replace(/^.*key=/,'').replace(/[^0-9a-f]/gi,'').toLowerCase();if(h.length!==32)throw Error('key');
-  const base=await crypto.subtle.importKey('raw',new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),'HKDF',false,['deriveKey']);
-  K=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:enc.encode('chamath-library'),info:enc.encode('enc')},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const base=await crypto.subtle.importKey('raw',new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),'HKDF',false,['deriveKey','deriveBits']),from=i=>({name:'HKDF',hash:'SHA-256',salt:enc.encode('chamath-library'),info:enc.encode(i)});
+  K=await crypto.subtle.deriveKey(from('enc'),base,{name:'AES-GCM',length:256},false,['decrypt']);
   books=JSON.parse(dec.decode(await load('shelf.bin'))).books;st.set('key',h);
+  sid=[...new Uint8Array(await crypto.subtle.deriveBits(from('sync-id'),base,256))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const first=sync.start(await crypto.subtle.deriveKey(from('sync'),base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']));
+  /* give other devices' news a moment to land, so a book opens at the right place first time */
+  await Promise.race([first,new Promise(f=>setTimeout(f,1200))]);
 }
-const pos=()=>st.get('read',{}),saved=()=>st.get('saved',[]),mins=w=>Math.max(1,Math.round(w/230)),name=b=>art[b.id]?.short||b.title,find=id=>books.find(b=>b.id===id);
+/* Progress: see progress.js. Everything works on one device even when the store cannot be reached. */
+const G=Progress,STORE=location.hostname==='localhost'?'http://localhost:8787/':'https://chamath-library.brendanaconnaughton.workers.dev/';let sid='';
+const pos=()=>{const r=st.get('read',{});for(const k in r)r[k]=G.fix(r[k]);return r};
+const notes=()=>{const m=st.get('marks',{});return Array.isArray(m)?Object.fromEntries(m.map(([id,i,n],j)=>[id+':'+i,{t:m.length-j,n}])):m};
+const kept=()=>Object.entries(notes()).filter(([,m])=>!m.d).sort(([,a],[,b])=>b.t-a.t).map(([k,m])=>{const c=k.lastIndexOf(':');return{k,id:k.slice(0,c),i:+k.slice(c+1),n:m.n}});
+const sync=G.syncer({url:()=>STORE+sid,st,get:()=>({v:1,read:pos(),marks:notes()}),set:s=>{st.set('read',s.read);st.set('marks',s.marks)},heard,
+  status:ok=>$('sync').textContent=ok?'Your place is synced across your devices.':st.get('met',0)?'Sync is not reachable right now. Your place is saved on this device and will catch up.':'Your place is saved on this device. Syncing to your other devices is not switched on yet.'});
+/* Times only move forward, so a device with a slow clock can still move the place. */
+function put(id,f){const r=pos(),e=r[id]||{b:0,o:0,pc:0,t:0,s:G.NONE,f:0,r:0};r[id]={...e,...f(e)};st.set('read',r);sync.edit()}
+const now=e=>Math.max(Date.now(),(e?.t||0)+1);
+const share=e=>!e?0:e.f?1:G.count(e.s)/G.N,begun=e=>!!e&&!e.f&&(share(e)>.01||e.pc>.01),left=(b,e)=>mins((b.words||b.pages.length*150)*(1-share(e)));
+function finish(id,on){put(id,e=>on?{f:now(e)}:{b:0,o:0,k:'',c:'',pc:0,t:now(e),s:G.NONE,f:0,r:now(e)});spot=null}
+function heard(old,cur){if(!$('home').hidden&&!$('shelf').hidden)shelf();if(!B||$('art').hidden)return;ticks();tick();
+  const a=old.read[B.id],z=cur.read[B.id];if(z&&z.t>(a?.t||0)&&z.pc>.01&&!z.f&&blocks.length&&Math.abs(z.pc-(spot?.pc||0))>.01)toast(z.c?`On another device you got to “${z.c}”.`:'You read on from here on another device.','Go there',()=>{go(z)},0)}
+function toast(text,act,f,ms=9000){const d=$('toast'),[s,a,x]=d.children;s.textContent=text;a.textContent=act;a.onclick=()=>{d.hidden=true;f()};x.onclick=()=>d.hidden=true;d.hidden=false;clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>d.hidden=true,ms)}
+const mins=w=>Math.max(1,Math.round(w/230)),name=b=>art[b.id]?.short||b.title,find=id=>books.find(b=>b.id===id);
 function paint(b,e){const a=art[b.id]||{c:'#1d3fbf',on:'#fff',mark:'#ffd45c'};for(const k of ['c','on','mark'])e.style.setProperty('--'+k,a[k]);const n=parseInt(a.c.slice(1),16),l=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11);e.toggleAttribute('data-pale',l>120)}
 function pic(b,fit='xMidYMax slice',vb='0 0 400 500'){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',vb);s.setAttribute('preserveAspectRatio',fit);s.setAttribute('aria-hidden','true');s.innerHTML=art[b.id]?.svg||'';return s}
 const time=b=>b.words?`${mins(b.words)} min`:`${b.pages.length} pages`;
-function book(b){const e=el('button','book'),pc=pos()[b.id]?.pc||0;paint(b,e);const c=el('div','cover');c.append(pic(b),el('h3','',name(b)));e.append(c);if(pc>.01){const m=el('div','meter'),i=el('i');i.style.width=pc*100+'%';m.append(i);e.append(m)}
-  e.append(el('p','',pc>.985?'Finished':pc>.01&&b.words?`${mins(b.words*(1-pc))} min left`:time(b)));e.onclick=()=>open(b);return e}
+function book(b){const e=el('button','book'),at=pos()[b.id],pc=share(at);paint(b,e);const c=el('div','cover');c.append(pic(b),el('h3','',name(b)));e.append(c);if(pc>.01||begun(at)){const m=el('div','meter'),i=el('i');i.style.width=pc*100+'%';m.append(i);e.append(m)}
+  e.append(el('p','',at?.f?'Finished':begun(at)?`${left(b,at)} min left`:time(b)));e.onclick=()=>open(b);return e}
+const hrs=w=>{const m=Math.round(w/230),h=m/60|0;return h?`${h} hr${m%60?` ${m%60} min`:''}`:`${m} min`};
+const KINDS=[['All',()=>true],['Reading',begun],['Not started',e=>!e?.f&&!begun(e)],['Finished',e=>!!e?.f]];let kind=0;
 function shelf(){
-  $('lock').hidden=true;$('shelf').hidden=$('out').hidden=false;const p=pos(),done=books.filter(b=>p[b.id]?.pc>.985).length;
-  $('stat').textContent=`${books.length} on the shelf${done?`, ${done} finished`:''}. Pick one and read.`;
-  const now=books.filter(b=>p[b.id]?.pc>.01&&p[b.id].pc<=.985).sort((a,b)=>p[b.id].t-p[a.id].t)[0];$('cont').replaceChildren();
-  if(now){const g=el('button','go'),d=el('div');paint(now,g);const bar=el('div','bar'),i=el('i');i.style.width=p[now.id].pc*100+'%';bar.append(i);d.append(el('p','','Pick up where you left off'),el('h2','',name(now)),bar,el('p','',`${mins((now.words||now.pages.length*150)*(1-p[now.id].pc))} min left`));g.append(d,pic(now,'xMidYMid slice','0 190 400 300'));g.onclick=()=>open(now);$('cont').append(g)}
-  $('books').replaceChildren(...books.map(book));
+  $('lock').hidden=true;$('shelf').hidden=$('out').hidden=false;const p=pos(),size=b=>b.words||b.pages.length*150,all=books.reduce((n,b)=>n+size(b),0),got=books.reduce((n,b)=>n+size(b)*share(p[b.id]),0),done=books.filter(b=>p[b.id]?.f).length;
+  $('stat').textContent=got/230>=1?`${done} of ${books.length} finished. ${hrs(got)} read, ${hrs(all-got)} to go.`:`${books.length} on the shelf, ${hrs(all)} of reading. Pick one.`;
+  $('total').hidden=got/230<1;$('total').firstChild.style.width=got/all*100+'%';
+  const cur=books.filter(b=>begun(p[b.id])).sort((a,b)=>p[b.id].t-p[a.id].t)[0];$('cont').replaceChildren();
+  if(cur){const e=p[cur.id],g=el('button','go'),d=el('div');paint(cur,g);const bar=el('div','bar'),i=el('i');i.style.width=Math.max(1,share(e)*100)+'%';bar.append(i);d.append(el('p','','Pick up where you left off'),el('h2','',name(cur)),bar,el('p','',`${left(cur,e)} min left${e.c?`. You were in “${e.c}”.`:''}`));g.append(d,pic(cur,'xMidYMid slice','0 190 400 300'));g.onclick=()=>open(cur);$('cont').append(g)}
+  $('kinds').hidden=!books.some(b=>p[b.id]?.f||begun(p[b.id]));
+  $('kinds').replaceChildren(...KINDS.map(([s,f],i)=>{const n=books.filter(b=>f(p[b.id])).length,e=el('button','pill'+(i===kind?' on':''),`${s} ${n}`);e.setAttribute('aria-pressed',i===kind);e.onclick=()=>{kind=i;shelf();$('kinds').children[i].focus()};return e}));
+  const show=books.filter(b=>$('kinds').hidden||KINDS[kind][1](p[b.id]));$('books').replaceChildren(...show.map(book));if(!show.length)$('books').append(el('p','sub','Nothing here yet.'));
 }
 function hits(list){const h=$('hits');h.hidden=!list.length;h.replaceChildren(...list.map(({b,i,s,note})=>{const e=el('button','hit'),d=el('span');e.append(el('b','',name(b)));if(s)d.append(s[0],el('mark','',s[1]),s[2]);else d.textContent=note;e.append(d);e.onclick=()=>open(b,i);return e}))}
 let run=0,tm;
@@ -168,19 +199,21 @@ async function search(){const q=$('q').value.trim().toLowerCase(),r=++run;$('kep
   $('msg').textContent=out.length?`Found in ${new Set(out.map(o=>o.b)).size} deep dives`:'Nothing found';hits(out.slice(0,60))}
 $('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(search,250)};
 $('kept').onclick=async()=>{const on=!$('kept').classList.contains('on'),r=++run;$('q').value='';$('kept').classList.toggle('on',on);$('kept').setAttribute('aria-pressed',on);if(!on){$('msg').textContent='';return hits([])}
-  const l=(await Promise.all(st.get('marks',[]).map(async m=>{const b=find(m[0]);return b&&{b,i:m[1],note:m[2]}}))).filter(Boolean);if(r!==run)return;$('msg').textContent=l.length?'':'Nothing saved yet. Tap the bookmark while you read.';hits(l)};
-$('luck').onclick=()=>open(books[Math.random()*books.length|0]);
+  const l=(kept().map(m=>{const b=find(m.id);return b&&{b,i:m.i,note:m.n}})).filter(Boolean);if(r!==run)return;$('msg').textContent=l.length?'':'Nothing saved yet. Tap the bookmark while you read.';hits(l)};
+$('luck').onclick=()=>{const p=pos(),n=books.filter(b=>!p[b.id]?.f&&!begun(p[b.id])),l=n.length?n:books;open(l[Math.random()*l.length|0])};
 
 /* Routes: #id is the article, #id/pages the original pages. */
+history.scrollRestoration='manual';
 let B,A=[],blocks=[],chs=[],jump=null,came=false,last=0,lock=0;
 function open(b,i=null){jump=i;came=true;if(location.hash==='#'+b.id)route();else location.hash=b.id}
 async function route(){
-  const [id,sub]=location.hash.slice(1).split('/'),b=find(id);for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  const [id,sub]=location.hash.slice(1).split('/'),b=find(id);for(const d of document.querySelectorAll('dialog[open]'))d.close();place();
+  if(!b||b!==B)$('toast').hidden=true;
   if(!b){const y=B&&st.get('y',0);B=null;$('art').hidden=$('reader').hidden=true;$('home').hidden=false;document.title='Library';shelf();if(y)scrollTo(0,y);return}
   if(!B&&!$('home').hidden)st.set('y',scrollY);
   if(sub==='pages'||!b.article){slides(b);return}
   $('reader').hidden=true;document.body.style.overflow='';if(B===b&&!$('art').hidden&&jump==null)return;
-  B=b;$('home').hidden=true;$('art').hidden=false;document.title=b.title;paint(b,$('art'));paint(b,$('toc'));$('page').replaceChildren(hero(b));scrollTo(0,0);
+  B=b;blocks=[];spot=null;moved=false;$('home').hidden=true;$('art').hidden=false;document.title=b.title;paint(b,$('art'));paint(b,$('toc'));$('page').replaceChildren(hero(b));scrollTo(0,0);
   const w=wait();$('page').append(w);let got;try{got=await json(b,'article');if(B!==b||!w.isConnected)return;A=got;await write(b);w.remove()}catch(e){console.error(e);if(B!==b||!w.isConnected)return;w.remove();document.querySelectorAll('#page>:not(.hero)').forEach(e=>e.remove());const d=el('div','toc'),r=el('button','pill','Try again');d.append(el('h2','','This did not load'),r);r.onclick=()=>{B=null;route()};const o=el('button','pill','Open the original pages');o.onclick=()=>location.hash=b.id+'/pages';d.append(' ',o);$('page').append(d)}
 }
 function wait(){const d=el('div','wait');d.setAttribute('role','status');d.append(el('span','','Opening'),...[92,100,84,0,96,100,70].map(v=>{const i=el('i');i.style.width=v+'%';return i}));return d}
@@ -205,22 +238,39 @@ async function write(b){
     if(x.src&&'pkhqli'.includes(x.t)&&x.t!=='ch')w.append(el('p','src',(/[,;|]/.test(x.src)?'Sources: ':'Source: ')+x.src.replace(/\s*\|\s*/g,', ')));return e};
   /* one bad block must never cost the reader the rest */
   A.forEach((x,i)=>{let e;try{e=make(x,i)}catch(err){console.error('block',i,err);e=el('p','',flat(x));w.append(e)}blocks.push(e)});
-  const at=pos()[b.id],hero=$('page').firstChild;if(at?.pc>.01&&at.pc<.985){const g=el('button','pill','Keep reading');g.onclick=()=>to(at.b,false);hero.firstChild.append(g)}
+  weigh(wc);const at=pos()[b.id],hero=$('page').firstChild,mid=at?.pc>.01&&at.pc<.985;if(mid){const g=el('button','pill','Keep reading');g.onclick=()=>go(pos()[b.id]);hero.firstChild.append(g)}
   if(chs.length>1){const c=el('nav','toc'),l=el('div','list');c.setAttribute('aria-label','Chapters');l.append(...items());c.append(el('h2','','Chapters'),l);$('page').append(c)}
-  $('page').append(w,ending(b));$('toclist').replaceChildren(...items(true));look();if(jump!=null){to(jump,false);jump=null}tick();
+  $('page').append(w,ending(b));$('toclist').replaceChildren(...items(true));look();ticks();if(jump!=null){to(jump,false);jump=null}else if(mid){go(at);toast('Picked up where you left off.','Start from the top',()=>{lock=Date.now()+900;scrollTo(0,0)})}tick();
 }
 function items(all){const l=chs.length>1?chs:A.map((x,i)=>({x,i,s:x.s})).filter(o=>o.x.t==='h');if(!all&&chs.length<2)return[];return l.map((c,n)=>{const e=el('button');e.dataset.i=c.i;e.append(el('span','',String(n+1)),el('b','',c.s),el('span','',c.w?mins(c.w)+' min':''));e.onclick=()=>{$('toc').close();to(c.i)};return e})}
+/* The place: the block under the reading line and how far into it, so it holds at any screen or text size. */
+const LINE=140;let spot=null,moved=false,still=0,span=[],dwell=[];
+function go(e){if(!e)return;let i=Math.min(e.b,blocks.length-1);const k=j=>A[j]&&flat(A[j]).slice(0,40);
+  /* if the text was rebuilt since, find the same words nearby */
+  if(e.k&&k(i)!==e.k){let n=-1;A.forEach((x,j)=>{if(k(j)===e.k&&(n<0||Math.abs(j-i)<Math.abs(n-i)))n=j});if(n>=0)i=n}
+  const put=()=>{const r=blocks[i].getBoundingClientRect();lock=Date.now()+900;scrollTo(0,r.top+scrollY+r.height*(e.o||0)-LINE+2)};put();moved=false;const b=B;document.fonts?.ready.then(()=>{if(B===b&&!moved)put()})}
+function place(){clearTimeout(still);if(!B||!spot||!moved)return;moved=false;const s=spot;put(B.id,e=>({...s,t:now(e),...(s.pc>.985&&share(e)>.6&&!e.f?{f:now(e)}:{})}));ticks()}
+/* Reading, not scrolling: a passage counts once it has been on screen for about two seconds. */
+function weigh(wc){const w=A.map(wc),all=w.reduce((a,b)=>a+b,0)||1;let n=0;span=w.map(v=>[n/all,(n+=v)/all]);dwell=[]}
+setInterval(()=>{if(!B||document.hidden||$('art').hidden||!$('reader').hidden||!blocks.length||document.querySelector('dialog[open]'))return;const s=pos()[B.id]?.s,l=[];
+  for(let i=here();i<blocks.length;i++){const r=blocks[i].getBoundingClientRect();if(r.top>innerHeight-60)break;if(r.bottom<70)continue;if((dwell[i]=(dwell[i]||0)+1)===2)l.push(...G.slices(...span[i]))}
+  if(l.some(i=>!G.has(s,i))){put(B.id,e=>{const q=G.add(e.s,l);return{s:q,...(!e.f&&spot?.pc>.985&&G.count(q)>G.N*.6?{f:now(e)}:{})}});ticks()}},1000);
+/* Chapters already read, and the finished button */
+function ticks(){if(!B)return;const e=pos()[B.id];$('fin').textContent=e?.f?'Mark as unread':'Mark as finished';const q=document.querySelector('.end [data-fin]');if(q)q.hidden=!!e?.f;
+  if(chs.length>1&&span.length)chs.forEach((c,n)=>{const l=G.slices(span[c.i][0],(span[(chs[n+1]?.i??A.length)-1]||[0,1])[1]),ok=!!e?.f||l.length>0&&l.filter(i=>G.has(e?.s,i)).length>=l.length*.85;for(const x of document.querySelectorAll(`.list button[data-i="${c.i}"]`))x.lastChild.textContent=ok?'Read':c.w?mins(c.w)+' min':''})}
+$('fin').onclick=()=>{const id=B.id,was=pos()[id],on=!was?.f;finish(id,on);ticks();$('toc').close();toast(on?'Marked as finished.':'Marked as unread.','Undo',()=>{put(id,e=>({b:0,o:0,pc:0,s:G.NONE,f:0,...was,t:now(e),r:now({t:e.r})}));ticks()})};
 function to(i,smooth=true){const e=blocks[Math.min(i,blocks.length-1)];if(!e)return;lock=Date.now()+900;const ch=A[i]?.t==='ch',y=e.getBoundingClientRect().top+scrollY-(ch?0:84);$('nav').classList.toggle('away',ch);scrollTo({top:y,behavior:smooth&&!calm&&Math.abs(y-scrollY)<4000?'smooth':'auto'})}
-function ending(b){const d=el('section','end'),n=books[(books.indexOf(b)+1)%books.length];d.append(el('h2','','That’s the end'),el('p','sub','Next on your shelf'),book(n));let done=false;new IntersectionObserver(([e],o)=>{if(!e.isIntersecting||done||scrollY<400)return;done=true;o.disconnect();if(!calm)for(let i=0;i<40;i++){const c=el('i','bit');c.style.background=['#ffd45c','#ff7a59','#5fd0b5','#b79af5','#5b8def'][i%5];d.append(c);const x=(Math.random()-.5)*Math.min(innerWidth,900);c.animate([{transform:'none',opacity:1},{transform:`translate(${x*.7}px,${-80-Math.random()*120}px) rotate(300deg)`,offset:.35,opacity:1},{transform:`translate(${x}px,420px) rotate(900deg)`,opacity:0}],{duration:1500+Math.random()*900,easing:'ease-out',fill:'forwards'})}},{threshold:.4}).observe(d);return d}
+function ending(b){const d=el('section','end'),n=books[(books.indexOf(b)+1)%books.length];d.append(el('h2','','That’s the end'),...(()=>{const f=el('button','pill','Mark as finished');f.dataset.fin='';f.onclick=()=>{finish(b.id,true);ticks()};return[f]})(),el('p','sub','Next on your shelf'),book(n));let done=false;new IntersectionObserver(([e],o)=>{if(!e.isIntersecting||done||scrollY<400)return;done=true;o.disconnect();if(!calm)for(let i=0;i<40;i++){const c=el('i','bit');c.style.background=['#ffd45c','#ff7a59','#5fd0b5','#b79af5','#5b8def'][i%5];d.append(c);const x=(Math.random()-.5)*Math.min(innerWidth,900);c.animate([{transform:'none',opacity:1},{transform:`translate(${x*.7}px,${-80-Math.random()*120}px) rotate(300deg)`,offset:.35,opacity:1},{transform:`translate(${x}px,420px) rotate(900deg)`,opacity:0}],{duration:1500+Math.random()*900,easing:'ease-out',fill:'forwards'})}},{threshold:.4}).observe(d);return d}
 const here=()=>{let l=0,h=blocks.length-1;while(l<h){const m=l+h+1>>1;blocks[m].getBoundingClientRect().top<140?l=m:h=m-1}return l};
 let raf=0;
-function tick(){raf=0;if(!B||$('art').hidden||!blocks.length||!$('reader').hidden)return;const y=scrollY,a=blocks[0].getBoundingClientRect().top+y,z=blocks.at(-1).getBoundingClientRect().bottom+y-innerHeight*.8,pc=Math.max(0,Math.min(1,(y+140-a)/(z-a))),i=here(),c=chs.filter(c=>c.i<=i).at(-1);
+function tick(by){raf=0;if(!B||$('art').hidden||!blocks.length||!$('reader').hidden)return;const y=scrollY,a=blocks[0].getBoundingClientRect().top+y,z=blocks.at(-1).getBoundingClientRect().bottom+y-innerHeight*.8,pc=Math.max(0,Math.min(1,(y+140-a)/(z-a))),i=here(),c=chs.filter(c=>c.i<=i).at(-1);
   $('prog').style.transform=`scaleX(${pc})`;$('where').textContent=y<300?'':c?c.s:B.title;if(Date.now()>lock)$('nav').classList.toggle('away',y>last&&y>500);last=y;
-  if(pc>.004){const p=pos();p[B.id]={b:i,pc:Math.round(pc*1e4)/1e4,t:Date.now()};st.set('read',p)}
-  const m=st.get('marks',[]).some(m=>m[0]===B.id&&Math.abs(m[1]-i)<2);$('save').classList.toggle('on',m);$('save').setAttribute('aria-pressed',m);
+  const q=blocks[i].getBoundingClientRect();spot={b:i,o:Math.round(Math.max(0,Math.min(1,(LINE-q.top)/(q.height||1)))*1e3)/1e3,k:flat(A[i]).slice(0,40),c:c?.s||'',pc:Math.round(pc*1e4)/1e4};
+  if(by==='hand'&&Date.now()>lock&&y>40)moved=true;clearTimeout(still);if(moved)still=setTimeout(place,800);
+  const m=kept().some(m=>m.id===B.id&&Math.abs(m.i-i)<2);$('save').classList.toggle('on',m);$('save').setAttribute('aria-pressed',m);
   for(const e of $('toclist').children)e.setAttribute('aria-current',e===[...$('toclist').children].filter(q=>+q.dataset.i<=i).at(-1))}
-addEventListener('scroll',()=>raf||=requestAnimationFrame(tick),{passive:true});
-$('save').onclick=()=>{const i=here(),m=st.get('marks',[]),k=m.filter(q=>q[0]===B.id&&Math.abs(q[1]-i)<2);st.set('marks',k.length?m.filter(q=>!k.includes(q)):[[B.id,i,flat(A[i]).slice(0,170)||A.slice(0,i).filter(x=>x.s).at(-1)?.s||B.title],...m]);tick()};
+addEventListener('scroll',()=>raf||=requestAnimationFrame(()=>tick('hand')),{passive:true});
+$('save').onclick=()=>{const i=here(),m=notes(),k=kept().filter(q=>q.id===B.id&&Math.abs(q.i-i)<2);if(k.length)for(const q of k)m[q.k]={t:now(m[q.k]),n:'',d:1};else{const q=B.id+':'+i;m[q]={t:now(m[q]),n:flat(A[i]).slice(0,170)||A.slice(0,i).filter(x=>x.s).at(-1)?.s||B.title}}st.set('marks',m);sync.edit();tick()};
 $('back').onclick=()=>came?history.back():location.hash='';
 $('menu').onclick=()=>$('toc').showModal();$('aa').onclick=()=>$('look').showModal();$('slides').onclick=()=>{$('toc').close();location.hash=B.id+'/pages'};
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()})}
@@ -244,6 +294,9 @@ const locked=m=>{$('home').hidden=false;$('art').hidden=$('shelf').hidden=$('out
 const why=e=>e.message==='net'||e instanceof TypeError?'The library did not load. Check your connection and try again.':'That key does not open this library.';
 document.querySelector('#lock form').onsubmit=e=>{e.preventDefault();unlock($('key').value).then(()=>{$('key').value='';route()}).catch(e=>locked(why(e)))};
 $('out').onclick=()=>{st.del('key');location.hash='';location.reload()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)place();if(sync.on)sync.run()});
+addEventListener('pagehide',()=>{place();if(sync.on)sync.run()});addEventListener('online',()=>sync.on&&sync.run());
+setInterval(()=>{if(sync.on&&!document.hidden)sync.run()},45000);
 look();
 const h=location.hash.includes('key=')?location.hash:'',had=h||st.get('key','');if(h)history.replaceState(null,'',location.pathname);
 if(had)unlock(had).then(route).catch(e=>locked(why(e)));else locked();
