@@ -59,6 +59,7 @@ mark{background:#ffd45c;color:#15161a}
 .hero h1{font-size:clamp(34px,4.7vw,62px);line-height:1.03;letter-spacing:-.025em}
 .hero svg{width:100%;height:100%;display:block}.hero .pic{position:relative;overflow:hidden}.hero .pic svg{position:absolute;inset:0}
 .hero .pill{align-self:flex-start;background:var(--on);color:var(--c);border:0;font-weight:600;min-height:48px;padding:0 24px;max-width:100%}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px}.hero .pill.alt{background:none;color:var(--on);border:2px solid currentColor}
 .toc{max-width:680px;margin:0 auto;padding:clamp(32px,5vw,56px) 20px 0}
 .toc h2,.sheet h2{font-size:20px;margin-bottom:8px}
 .list button{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:4px 8px;width:100%;min-height:52px;align-items:center;text-align:left;border:0;border-top:1px solid var(--rule);background:none;padding:10px 0;font-size:17px;line-height:1.25}.list button:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -112,7 +113,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 </head>
 <body>
 <div id="home">
-<header class="top"><b>Library</b><button class="pill" id="out" hidden>Lock</button><a href="../">Main site</a></header>
+<header class="top"><b>Library</b><a href="../">Main site</a></header>
 <main>
 <section id="lock" hidden><h1>This library is locked</h1><p class="sub">Open it with your private link, or paste the key here. This device will remember it.</p>
 <form><input id="key" type="password" autocomplete="off" aria-label="Library key" placeholder="Library key"><button class="pill on">Open</button></form><p role="alert"></p></section>
@@ -124,7 +125,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <div class="nav" id="nav"><button class="ic" id="back" aria-label="Back to the library"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p id="where"></p>
 <button class="ic" id="save" aria-label="Save your place" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button><button class="ic" id="aa" aria-label="Text and colours">Aa</button><button class="ic" id="menu" aria-label="Contents"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><i id="prog"></i></div>
 <div id="page"></div></article>
-<dialog class="sheet" id="toc" aria-label="Contents"><div class="hd"><h2>Contents</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="list" id="toclist"></div><p style="margin-top:24px;display:flex;flex-wrap:wrap;gap:10px"><button class="pill" id="fin">Mark as finished</button><button class="pill" id="slides">See the original pages</button></p></dialog>
+<dialog class="sheet" id="toc" aria-label="Contents"><div class="hd"><h2>Contents</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="list" id="toclist"></div><p style="margin-top:24px;display:flex;flex-wrap:wrap;gap:10px"><button class="pill" id="hear">Listen</button><button class="pill" id="fin">Mark as finished</button><button class="pill" id="slides">See the original pages</button></p></dialog>
 <dialog class="sheet" id="look" aria-label="Text and colours"><div class="hd"><h2>Text and colours</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="set"><p>Size</p><div data-set="size"><button class="pill" data-v="17">Small</button><button class="pill" data-v="">Medium</button><button class="pill" data-v="22">Large</button><button class="pill" data-v="25">Largest</button></div><p>Typeface</p><div data-set="face"><button class="pill" data-v="">Serif</button><button class="pill" data-v="sans">Sans</button></div><p>Colours</p><div data-set="theme"><button class="pill" data-v="">Automatic</button><button class="pill" data-v="light">White</button><button class="pill" data-v="sepia">Cream</button><button class="pill" data-v="dark">Dark</button></div></div></dialog>
 <div class="toast" id="toast" role="status" hidden><span></span><button></button><button aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -181,7 +182,7 @@ function book(b){const e=el('button','book'),at=pos()[b.id],pc=share(at);paint(b
 const hrs=w=>{const m=Math.round(w/230),h=m/60|0;return h?`${h} hr${m%60?` ${m%60} min`:''}`:`${m} min`};
 const KINDS=[['All',()=>true],['Reading',begun],['Not started',e=>!e?.f&&!begun(e)],['Finished',e=>!!e?.f]];let kind=0;
 function shelf(){
-  $('lock').hidden=true;$('shelf').hidden=$('out').hidden=false;const p=pos(),size=b=>b.words||b.pages.length*150,all=books.reduce((n,b)=>n+size(b),0),got=books.reduce((n,b)=>n+size(b)*share(p[b.id]),0),done=books.filter(b=>p[b.id]?.f).length;
+  $('lock').hidden=true;$('shelf').hidden=false;const p=pos(),size=b=>b.words||b.pages.length*150,all=books.reduce((n,b)=>n+size(b),0),got=books.reduce((n,b)=>n+size(b)*share(p[b.id]),0),done=books.filter(b=>p[b.id]?.f).length;
   $('stat').textContent=got/230>=1?`${done} of ${books.length} finished. ${hrs(got)} read, ${hrs(all-got)} to go.`:`${books.length} on the shelf, ${hrs(all)} of reading. Pick one.`;
   $('total').hidden=got/230<1;$('total').firstChild.style.width=got/all*100+'%';
   const cur=books.filter(b=>begun(p[b.id])).sort((a,b)=>p[b.id].t-p[a.id].t)[0];$('cont').replaceChildren();
@@ -238,7 +239,7 @@ async function write(b){
     if(x.src&&'pkhqli'.includes(x.t)&&x.t!=='ch')w.append(el('p','src',(/[,;|]/.test(x.src)?'Sources: ':'Source: ')+x.src.replace(/\s*\|\s*/g,', ')));return e};
   /* one bad block must never cost the reader the rest */
   A.forEach((x,i)=>{let e;try{e=make(x,i)}catch(err){console.error('block',i,err);e=el('p','',flat(x));w.append(e)}blocks.push(e)});
-  weigh(wc);const at=pos()[b.id],hero=$('page').firstChild,mid=at?.pc>.01&&at.pc<.985;if(mid){const g=el('button','pill','Keep reading');g.onclick=()=>go(pos()[b.id]);hero.firstChild.append(g)}
+  weigh(wc);const at=pos()[b.id],hero=$('page').firstChild,mid=at?.pc>.01&&at.pc<.985,acts=el('div','acts');if(mid){const g=el('button','pill','Keep reading');g.onclick=()=>go(pos()[b.id]);acts.append(g)}const ear=el('button','pill'+(mid?' alt':''),'Listen');ear.onclick=listen;acts.append(ear);hero.firstChild.append(acts);
   if(chs.length>1){const c=el('nav','toc'),l=el('div','list');c.setAttribute('aria-label','Chapters');l.append(...items());c.append(el('h2','','Chapters'),l);$('page').append(c)}
   $('page').append(w,ending(b));$('toclist').replaceChildren(...items(true));look();ticks();if(jump!=null){to(jump,false);jump=null}else if(mid){go(at);toast('Picked up where you left off.','Start from the top',()=>{lock=Date.now()+900;scrollTo(0,0)})}tick();
 }
@@ -271,6 +272,15 @@ function tick(by){raf=0;if(!B||$('art').hidden||!blocks.length||!$('reader').hid
   for(const e of $('toclist').children)e.setAttribute('aria-current',e===[...$('toclist').children].filter(q=>+q.dataset.i<=i).at(-1))}
 addEventListener('scroll',()=>raf||=requestAnimationFrame(()=>tick('hand')),{passive:true});
 $('save').onclick=()=>{const i=here(),m=notes(),k=kept().filter(q=>q.id===B.id&&Math.abs(q.i-i)<2);if(k.length)for(const q of k)m[q.k]={t:now(m[q.k]),n:'',d:1};else{const q=B.id+':'+i;m[q]={t:now(m[q]),n:flat(A[i]).slice(0,170)||A.slice(0,i).filter(x=>x.s).at(-1)?.s||B.title}}st.set('marks',m);sync.edit();tick()};
+/* A script for a reading app: chapters announced, tables as sentences, charts and sources left out. */
+function script(b){const stop=s=>{s=s.replace(/\s+/g,' ').trim();return!s||/[.!?:;…”"]$/.test(s)?s:s+'.'},o=[stop(b.title),`By Chamath Palihapitiya. ${b.date}.`];let n=0;
+  for(const x of A){if(x.t==='fig')continue;if(x.t==='ch')o.push(`Chapter ${++n}. ${stop(x.s)}`,stop(x.sub||''));else if(x.t==='tab'){const[h,...r]=x.rows;o.push(stop(x.cap||''),...r.map(c=>c.map((v,i)=>v&&stop(i&&h[i]?`${h[i]}: ${v}`:v)).filter(Boolean).join(' ')))}
+    else if(x.c)o.push(stop(x.cap||''),...x.c.map(c=>[c.k,c.h,...c.p].filter(Boolean).map(stop).join(' ')));else o.push(stop(flat(x)))}
+  return o.filter(Boolean).join('\n\n')}
+async function listen(){$('toc').close();const b=B,f=new File([script(b)],name(b).replace(/[^\w .,-]/g,'')+'.txt',{type:'text/plain'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
+  const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('Saved as a text file. Upload it to ElevenReader to listen.','OK',()=>{})}
+$('hear').onclick=listen;
 $('back').onclick=()=>came?history.back():location.hash='';
 $('menu').onclick=()=>$('toc').showModal();$('aa').onclick=()=>$('look').showModal();$('slides').onclick=()=>{$('toc').close();location.hash=B.id+'/pages'};
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()})}
@@ -290,10 +300,9 @@ const step=d=>{const n=P+d;if(n<0||n>=B.pages.length)return;P=n;show()};$('pv').
 $('x').onclick=()=>B.article?location.hash=B.id:location.hash='';
 addEventListener('keydown',e=>{if($('reader').hidden)return;if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='Escape')$('x').click()});
 addEventListener('hashchange',()=>K&&route());
-const locked=m=>{$('home').hidden=false;$('art').hidden=$('shelf').hidden=$('out').hidden=true;$('lock').hidden=false;document.querySelector('#lock [role=alert]').textContent=m||''};
+const locked=m=>{$('home').hidden=false;$('art').hidden=$('shelf').hidden=true;$('lock').hidden=false;document.querySelector('#lock [role=alert]').textContent=m||''};
 const why=e=>e.message==='net'||e instanceof TypeError?'The library did not load. Check your connection and try again.':'That key does not open this library.';
 document.querySelector('#lock form').onsubmit=e=>{e.preventDefault();unlock($('key').value).then(()=>{$('key').value='';route()}).catch(e=>locked(why(e)))};
-$('out').onclick=()=>{st.del('key');location.hash='';location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)place();if(sync.on)sync.run()});
 addEventListener('pagehide',()=>{place();if(sync.on)sync.run()});addEventListener('online',()=>sync.on&&sync.run());
 setInterval(()=>{if(sync.on&&!document.hidden)sync.run()},45000);
